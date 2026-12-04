@@ -1141,6 +1141,35 @@ body.blog-v2,
 	.blog-v2 .bl-feed { padding: 12px 32px; }
 }
 
+/* ---- phone and iPad: a post page shows only that post ----
+   The other posts, the RSS link and Next / Previous are hidden; "← All posts" goes back to the list. */
+.blog-v2 .bl-back { display: none; }
+@media all and ( max-width: 1057px ) {
+	.bl:not(.is-landing) .bl-row,
+	.bl:not(.is-landing) .bl-feed,
+	.bl:not(.is-landing) .bl-more { display: none; }
+	.bl:not(.is-landing) .bl-post { background: none; border-bottom: 0; padding-top: 16px; padding-bottom: 64px; }
+	.blog-v2 .bl-back { display: block; margin: 0 0 20px 0; }
+	.blog-v2 .bl-back a {
+		font-family: var(--mono);
+		font-size: 13px;
+		line-height: 44px;
+		text-transform: uppercase;
+		color: black;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.bl:not(.is-landing) .bl-post-date,
+	.bl:not(.is-landing) .bl-post-title {
+		position: static;
+		width: auto; height: auto;
+		overflow: visible;
+		clip: auto;
+		white-space: normal;
+	}
+	.bl:not(.is-landing) .bl-post-title { font-size: 26px; line-height: 1.15; margin-bottom: 24px; }
+}
+
 /* no bold anywhere on the blog: titles, links and headings stay regular */
 .blog-v2 main b, .blog-v2 main strong { font-family: "Helvetica Now", "Helvetica Neue", Helvetica, sans-serif; font-weight: normal; }
 

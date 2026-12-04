@@ -31,8 +31,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SITE = 'https://xeniadobonyi.com/'
-CSS = 'style.css?v=20261119a'
-JS = 'main.js?v=20261119a'
+CSS = 'style.css?v=20261204a'
+JS = 'main.js?v=20261204a'
 MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
 
 BLOG_ASCII = r""" ____   _       ___    ____
@@ -246,6 +246,7 @@ def blog_page(posts, k, landing):
 		</div>
 		<article class="bl-post" style="order: {2 * k + 1}" aria-labelledby="post-title">
 			<div class="bl-post-in">
+				<p class="bl-back"><a href="blog.html">&larr; All posts</a></p>
 				<p class="bl-post-date"><time datetime="{p['day'].isoformat()}">{dotted(p)}</time>{label}</p>
 				<h1 class="bl-post-title" id="post-title">{e(p['title'])}</h1>
 				<div class="l-body">

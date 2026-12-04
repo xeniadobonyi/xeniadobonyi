@@ -606,9 +606,11 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(snapTextTo
 	var mobile = window.matchMedia('(max-width: 1057px)');
 	var POST = /(^|\/)(blog\.html|blog-\d+\.html)$/;
 
-	function swap(url, push, anchorHref) {
+	function swap(url, push) {
 		var old = document.querySelector('main.bl');
 		var listTop = old.querySelector('.bl-list').scrollTop;
+		var openRow = old.classList.contains('is-landing') ? null : old.querySelector('.bl-row.is-open');
+		var cameFrom = openRow && openRow.getAttribute('href');
 		return fetch(url, { credentials: 'same-origin' }).then(function (r) {
 			if (!r.ok) throw new Error(r.status);
 			return r.text();
@@ -620,10 +622,10 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(snapTextTo
 			document.title = doc.title;
 			if (push) history.pushState({ blog: true }, '', url);
 			if (mobile.matches) {
-				// keep the row that was tapped where the reader is looking
-				var row = fresh.querySelector('.bl-row[href="' + (anchorHref || '') + '"]') ||
-					fresh.querySelector('.bl-row.is-open');
-				if (row) window.scrollTo(0, row.getBoundingClientRect().top + window.pageYOffset);
+				// a post opens on its own page from the top; back on the list, the post just read stays in view
+				var row = fresh.classList.contains('is-landing') && cameFrom &&
+					fresh.querySelector('.bl-row[href="' + cameFrom + '"]');
+				window.scrollTo(0, row ? row.getBoundingClientRect().top + window.pageYOffset : 0);
 			} else {
 				fresh.querySelector('.bl-list').scrollTop = listTop;
 				fresh.querySelector('.bl-post').scrollTop = 0;
@@ -640,12 +642,8 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(snapTextTo
 		var href = a.getAttribute('href');
 		var main = document.querySelector('main.bl');
 		var isOpen = a.classList.contains('bl-row') && a.classList.contains('is-open') && !main.classList.contains('is-landing');
-		if (isOpen) {
-			if (!mobile.matches) return;           // desktop: it's already open
-			swap('blog.html', true, href);         // phone / iPad: close it
-			return;
-		}
-		swap(href, true, a.classList.contains('bl-row') ? href : null);
+		if (isOpen) return;                       // already open
+		swap(href, true);
 	});
 	window.addEventListener('popstate', function () { swap(location.href, false); });
 })();
