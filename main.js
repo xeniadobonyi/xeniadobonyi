@@ -9,7 +9,8 @@ var projectHash = (location.hash || '').slice(1);
 	if (!src) return;
 	var articles = Array.prototype.slice.call(src.querySelectorAll(':scope > article[id]'));
 	var known = articles.some(function (a) { return a.id === projectHash; });
-	var openId = known ? projectHash : (articles[0] && articles[0].id);
+	// nothing is open on arrival (a clean page), unless the link names a project (#id)
+	var openId = known ? projectHash : null;
 	function el(tag, attrs) {
 		var e = document.createElement(tag);
 		for (var k in attrs) e.setAttribute(k, attrs[k]);
@@ -214,14 +215,8 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(snapTextTo
 	titles.querySelectorAll('li.link').forEach(function (link) {
 		link.addEventListener('click', dock);
 	});
-	// desktop always shows a project; open the first one if nothing is open
-	function onResize() {
-		if (!mobile.matches && !titles.querySelector('li.link.selected')) {
-			var first = titles.querySelector('li.link');
-			if (first) first.click();
-		}
-		dock();
-	}
+	// the page can be clean (nothing open) on desktop too: nothing to open on resize
+	function onResize() { dock(); }
 	if (mobile.addEventListener) mobile.addEventListener('change', onResize);
 	else if (mobile.addListener) mobile.addListener(onResize);
 
@@ -237,10 +232,10 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(snapTextTo
 				if (mobile.matches) {
 					if (onPage) open.click();            // close About/Contact: the list is back
 					window.scrollTo(0, 0);
-				} else if (onPage || !open) {
-					var first = titles.querySelector(':scope > li.link:not(#about):not(#contact):not(#blog)');
-					var back = (lastProject && titles.querySelector(':scope > li.link#' + CSS.escape(lastProject))) || first;
-					if (back) back.click();
+				} else if (onPage) {
+					// back to the last project, or to the clean page if none was opened yet
+					var back = lastProject && titles.querySelector(':scope > li.link#' + CSS.escape(lastProject));
+					if (back) back.click(); else open.click();
 				}
 				return;
 			}
